@@ -4,14 +4,19 @@ import com.happytails.portal.dto.ngo.NgoAuthResponse;
 import com.happytails.portal.dto.ngo.NgoProfileResponse;
 import com.happytails.portal.dto.ngo.NgoRegistrationRequest;
 import com.happytails.portal.dto.ngo.NgoUpdateRequest;
+import com.happytails.portal.dto.opportunity.OpportunityResponse;
+import com.happytails.portal.dto.participation.ParticipationRecordResponse;
 import com.happytails.portal.security.UserPrincipal;
 import com.happytails.portal.service.NgoService;
+import com.happytails.portal.service.OpportunityService;
+import com.happytails.portal.service.ParticipationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +38,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class NgoController {
 
     private final NgoService ngoService;
+    private final OpportunityService opportunityService;
+    private final ParticipationService participationService;
 
     @PostMapping("/register")
     @Operation(summary = "Register a new NGO organization and its admin account atomically (reCAPTCHA protected)")
@@ -62,6 +69,26 @@ public class NgoController {
     @Operation(summary = "Get the NGO profile managed by the authenticated NGO admin")
     public ResponseEntity<NgoProfileResponse> getMyNgo(@AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(ngoService.getMyNgo(principal.getId()));
+    }
+
+    @GetMapping("/me/opportunities")
+    @PreAuthorize("hasRole('NGO_ADMIN')")
+    @Operation(summary = "List opportunities created by the authenticated NGO")
+    public ResponseEntity<Page<OpportunityResponse>> getMyNgoOpportunities(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PageableDefault(size = 12, sort = "startDateTime", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(opportunityService.getMyNgoOpportunities(principal.getId(), pageable));
+    }
+
+    @GetMapping("/me/participations")
+    @PreAuthorize("hasRole('NGO_ADMIN')")
+    @Operation(summary = "List volunteer participation records for the authenticated NGO")
+    public ResponseEntity<Page<ParticipationRecordResponse>> getMyNgoParticipations(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(participationService.getNgoParticipations(principal.getId(), pageable));
     }
 
     @PutMapping("/{id:\\d+}")
