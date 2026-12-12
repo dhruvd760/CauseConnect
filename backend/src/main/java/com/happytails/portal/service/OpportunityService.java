@@ -43,6 +43,7 @@ public class OpportunityService {
         NgoProfile ngo = ngoProfileRepository.findByAdminUserId(adminUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("NGO profile not found for current user."));
 
+        verifyNgoApproved(ngo);
         validateDates(request);
 
         Opportunity opportunity = Opportunity.builder()
@@ -62,6 +63,7 @@ public class OpportunityService {
                 .creditedHours(request.creditedHours())
                 .status(request.status() != null ? request.status() : OpportunityStatus.UPCOMING)
                 .bannerImageUrl(request.bannerImageUrl())
+                .requirements(request.requirements())
                 .build();
 
         opportunity = opportunityRepository.save(opportunity);
@@ -92,13 +94,52 @@ public class OpportunityService {
         opportunity.setMaxVolunteers(request.maxVolunteers());
         opportunity.setCreditedHours(request.creditedHours());
         if (request.status() != null) {
+            if (request.status() != OpportunityStatus.DRAFT) {
+                verifyNgoApproved(opportunity.getNgo());
+            }
             opportunity.setStatus(request.status());
         }
         opportunity.setBannerImageUrl(request.bannerImageUrl());
+        opportunity.setRequirements(request.requirements());
 
         opportunity = opportunityRepository.save(opportunity);
         long acceptedCount = applicationRepository.countByOpportunityIdAndStatus(id, ApplicationStatus.ACCEPTED);
         return OpportunityResponse.from(opportunity, acceptedCount);
+    }
+
+    @Transactional
+    public OpportunityResponse publishOpportunity(Long id, UserPrincipal currentUser) {
+        Opportunity opportunity = opportunityRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Opportunity not found with id: " + id));
+        verifyOwnership(opportunity, currentUser);
+        verifyNgoApproved(opportunity.getNgo());
+        if (opportunity.getStatus() == OpportunityStatus.COMPLETED || opportunity.getStatus() == OpportunityStatus.CANCELLED) {
+            throw new InvalidOperationException("Completed or cancelled events cannot be published.");
+        }
+        opportunity.setStatus(OpportunityStatus.UPCOMING);
+        opportunity = opportunityRepository.save(opportunity);
+        long acceptedCount = applicationRepository.countByOpportunityIdAndStatus(id, ApplicationStatus.ACCEPTED);
+        return OpportunityResponse.from(opportunity, acceptedCount);
+    }
+
+    @Transactional
+    public void deleteOpportunity(Long id, UserPrincipal currentUser) {
+        Opportunity opportunity = opportunityRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Opportunity not found with id: " + id));
+        verifyOwnership(opportunity, currentUser);
+        if (applicationRepository.existsByOpportunityId(id)) {
+            throw new InvalidOperationException("Cannot delete an event that already has volunteer applications. Cancel it instead.");
+        }
+        opportunityRepository.delete(opportunity);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OpportunityResponse> getMyNgoOpportunities(Long adminUserId, Pageable pageable) {
+        NgoProfile ngo = ngoProfileRepository.findByAdminUserId(adminUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("NGO profile not found for current user."));
+        return opportunityRepository.findByNgoId(ngo.getId(), pageable)
+                .map(opp -> OpportunityResponse.from(opp,
+                        applicationRepository.countByOpportunityIdAndStatus(opp.getId(), ApplicationStatus.ACCEPTED)));
     }
 
     @Transactional
@@ -159,6 +200,8 @@ public class OpportunityService {
             List<Predicate> predicates = new ArrayList<>();
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
+            } else {
+                predicates.add(cb.notEqual(root.get("status"), OpportunityStatus.DRAFT));
             }
             if (category != null) {
                 predicates.add(cb.equal(root.get("category"), category));
@@ -210,6 +253,12 @@ public class OpportunityService {
                 .findByStatus(OpportunityStatus.COMPLETED, pageable)
                 .map(opp -> CompletedOpportunityResponse.from(opp,
                         applicationRepository.countByOpportunityIdAndStatus(opp.getId(), ApplicationStatus.ACCEPTED)));
+    }
+
+    private void verifyNgoApproved(NgoProfile ngo) {
+        if (ngo.getVerificationStatus() != NgoVerificationStatus.VERIFIED && !Boolean.TRUE.equals(ngo.getVerified())) {
+            throw new UnauthorizedResourceAccessException("Only verified NGOs can create or publish events.");
+        }
     }
 
     private void verifyOwnership(Opportunity opportunity, UserPrincipal currentUser) {

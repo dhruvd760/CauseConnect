@@ -65,12 +65,38 @@ public class ParticipationService {
         ParticipationRecord record = participationRecordRepository.findById(participationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Participation record not found with id: " + participationId));
 
+        return applyAttendanceUpdate(record, request, currentUser);
+    }
+
+    @Transactional
+    public ParticipationRecordResponse markAttendanceByApplication(Long applicationId, UpdateAttendanceRequest request, UserPrincipal currentUser) {
+        ParticipationRecord record = participationRecordRepository.findByApplicationId(applicationId)
+                .orElseThrow(() -> new InvalidOperationException("Only approved applications have participation records eligible for attendance."));
+
+        return applyAttendanceUpdate(record, request, currentUser);
+    }
+
+    private ParticipationRecordResponse applyAttendanceUpdate(
+            ParticipationRecord record,
+            UpdateAttendanceRequest request,
+            UserPrincipal currentUser
+    ) {
         verifyNgoOwnership(record, currentUser);
 
-        record.setAttendanceStatus(request.attendanceStatus());
-        if (request.attendanceStatus() == AttendanceStatus.COMPLETED && record.getCompletedAt() == null) {
-            record.setCompletedAt(LocalDateTime.now());
+        AttendanceStatus status = request.attendanceStatus();
+        record.setAttendanceStatus(status);
+
+        if (status == AttendanceStatus.PRESENT || status == AttendanceStatus.COMPLETED) {
+            if (record.getCompletedAt() == null) {
+                record.setCompletedAt(LocalDateTime.now());
+            }
+            if (record.getHoursLogged() == null || record.getHoursLogged() == 0.0) {
+                record.setHoursLogged(record.getOpportunity().getCreditedHours());
+            }
+        } else if (status == AttendanceStatus.ABSENT || status == AttendanceStatus.NO_SHOW) {
+            record.setHoursLogged(0.0);
         }
+
         if (request.feedback() != null) {
             record.setNgoFeedback(request.feedback());
         }

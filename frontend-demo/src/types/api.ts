@@ -1,5 +1,6 @@
 export type Role = "VOLUNTEER" | "NGO_ADMIN" | "CITIZEN" | "ADMIN";
 export type AuthProvider = "LOCAL" | "GOOGLE";
+export type NgoVerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
 export type OpportunityCategory =
   | "RESCUE_OPERATION"
   | "SHELTER_CARE"
@@ -7,9 +8,9 @@ export type OpportunityCategory =
   | "ADOPTION_DRIVE"
   | "AWARENESS";
 export type UrgencyLevel = "EMERGENCY" | "HIGH" | "NORMAL";
-export type OpportunityStatus = "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
+export type OpportunityStatus = "DRAFT" | "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
 export type ApplicationStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
-export type AttendanceStatus = "REGISTERED" | "ATTENDED" | "NO_SHOW" | "COMPLETED";
+export type AttendanceStatus = "REGISTERED" | "PRESENT" | "ABSENT" | "ATTENDED" | "NO_SHOW" | "COMPLETED";
 export type RescueCaseStatus = "REPORTED" | "UNDER_REVIEW" | "ASSIGNED" | "RESOLVED" | "REJECTED";
 export type ImpactTier = "NEWCOMER" | "COMMUNITY_HERO" | "GUARDIAN_ANGEL";
 
@@ -25,6 +26,7 @@ export interface UserResponse {
   latitude?: number;
   longitude?: number;
   availableForRescue: boolean;
+  active?: boolean;
   createdAt: string;
 }
 
@@ -51,6 +53,8 @@ export interface NgoProfileResponse {
   latitude?: number;
   longitude?: number;
   verified: boolean;
+  verificationStatus?: NgoVerificationStatus;
+  rejectionReason?: string | null;
   adminUserId: number;
   createdAt: string;
   updatedAt: string;
@@ -81,6 +85,7 @@ export interface OpportunityResponse {
   creditedHours: number;
   status: OpportunityStatus;
   bannerImageUrl?: string;
+  requirements?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -204,10 +209,12 @@ export interface RegisterRequest {
   email: string;
   password: string;
   phone?: string;
-  role?: "VOLUNTEER" | "CITIZEN";
+  role?: "VOLUNTEER" | "CITIZEN" | "ADMIN";
   skills?: string;
   city?: string;
   availableForRescue?: boolean;
+  securityQuestion?: string;
+  securityAnswer?: string;
 }
 
 export interface LoginRequest {
@@ -229,6 +236,8 @@ export interface NgoRegisterRequest {
   websiteUrl?: string;
   address?: string;
   city?: string;
+  securityQuestion?: string;
+  securityAnswer?: string;
 }
 
 export interface OpportunityRequest {
@@ -245,6 +254,19 @@ export interface OpportunityRequest {
   creditedHours: number;
   status?: OpportunityStatus;
   bannerImageUrl?: string;
+  requirements?: string;
+}
+
+export interface AdminDashboardResponse {
+  totalUsers: number;
+  totalNgos: number;
+  pendingNgos: number;
+  verifiedNgos: number;
+  rejectedNgos: number;
+  totalVolunteers: number;
+  totalEvents: number;
+  totalApplications: number;
+  totalParticipations: number;
 }
 
 export interface RescueCaseRequest {

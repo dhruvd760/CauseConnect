@@ -19,5 +19,9 @@ public interface VolunteerApplicationRepository extends JpaRepository<VolunteerA
 
     Page<VolunteerApplication> findByOpportunityId(Long opportunityId, Pageable pageable);
 
+    Page<VolunteerApplication> findByOpportunityNgoId(Long ngoId, Pageable pageable);
+
     long countByVolunteerIdAndStatus(Long volunteerId, ApplicationStatus status);
+
+    boolean existsByOpportunityId(Long opportunityId);
 }

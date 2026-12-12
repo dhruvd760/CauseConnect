@@ -56,4 +56,15 @@ public class ParticipationController {
     ) {
         return ResponseEntity.ok(participationService.updateAttendance(id, request, principal));
     }
+
+    @PostMapping("/applications/{applicationId}/attendance")
+    @PreAuthorize("hasAnyRole('NGO_ADMIN', 'ADMIN')")
+    @Operation(summary = "Mark volunteer attendance (PRESENT/ABSENT) for an approved application")
+    public ResponseEntity<ParticipationRecordResponse> markAttendanceByApplication(
+            @PathVariable Long applicationId,
+            @Valid @RequestBody UpdateAttendanceRequest request,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(participationService.markAttendanceByApplication(applicationId, request, principal));
+    }
 }

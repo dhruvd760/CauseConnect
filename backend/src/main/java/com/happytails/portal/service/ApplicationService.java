@@ -33,6 +33,7 @@ public class ApplicationService {
     private final OpportunityRepository opportunityRepository;
     private final UserRepository userRepository;
     private final ParticipationRecordRepository participationRecordRepository;
+    private final com.happytails.portal.repository.NgoProfileRepository ngoProfileRepository;
 
     @Transactional
     public VolunteerApplicationResponse apply(Long opportunityId, ApplyOpportunityRequest request, Long volunteerId) {
@@ -150,6 +151,14 @@ public class ApplicationService {
         }
 
         return applicationRepository.findByOpportunityId(opportunityId, pageable)
+                .map(VolunteerApplicationResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VolunteerApplicationResponse> getNgoApplications(Long adminUserId, Pageable pageable) {
+        var ngo = ngoProfileRepository.findByAdminUserId(adminUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("NGO profile not found for current user."));
+        return applicationRepository.findByOpportunityNgoId(ngo.getId(), pageable)
                 .map(VolunteerApplicationResponse::from);
     }
 }

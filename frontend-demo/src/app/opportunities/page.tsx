@@ -13,11 +13,9 @@ import {
 import { OpportunityCard } from "@/features/opportunities/OpportunityCard";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
-import { useAuth } from "@/hooks/useAuth";
 
 function OpportunitiesContent() {
   const searchParams = useSearchParams();
-  const { demoMode } = useAuth();
 
   const initialNgoId = searchParams.get("ngoId")
     ? Number(searchParams.get("ngoId"))
@@ -60,7 +58,7 @@ function OpportunitiesContent() {
   useEffect(() => {
     fetchOpportunities();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, urgency, status, ngoId, demoMode]);
+  }, [category, urgency, status, ngoId]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

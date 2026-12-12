@@ -55,7 +55,7 @@ class DatabaseLifecycleIntegrationTest {
         // 1. Volunteer Registration + Profile Update + Retrieval
         RegisterRequest volReq = new RegisterRequest(
                 "Simran Kaur", "simran.db@example.com", "Password123!", "+91-9810011000",
-                Role.VOLUNTEER, "First Aid", "Delhi", 28.61, 77.20, true
+                Role.VOLUNTEER, "First Aid", "Delhi", 28.61, 77.20, true, null, null
         );
         MvcResult volRes = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -88,7 +88,7 @@ class DatabaseLifecycleIntegrationTest {
                 "Rajesh Verma", "rajesh.db@ngo.org", "Password123!", "+91-9820022000",
                 "Delhi Stray Aid", "REG-DL-2026-888", "Protect strays", "Rescue & Shelter",
                 "aid@delhistray.org", "+91-9820022000", "https://delhistray.org",
-                null, "Connaught Place", "Delhi", 28.63, 77.21
+                null, "Connaught Place", "Delhi", 28.63, 77.21, null, null
         );
         MvcResult ngoRes = mockMvc.perform(post("/api/v1/ngos/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -116,13 +116,19 @@ class DatabaseLifecycleIntegrationTest {
         assertThat(ngoProfileRepository.findById(ngoId).orElseThrow().getOrganizationName())
                 .isEqualTo("Delhi Stray Aid Foundation");
 
+        // Admin verifies the NGO before it can create/publish events
+        var savedNgo = ngoProfileRepository.findById(ngoId).orElseThrow();
+        savedNgo.setVerified(true);
+        savedNgo.setVerificationStatus(NgoVerificationStatus.VERIFIED);
+        ngoProfileRepository.save(savedNgo);
+
         // 3. Opportunity Creation + Update + Retrieval
         OpportunityRequest oppReq = new OpportunityRequest(
                 "Winter Blanket Drive", "Distribute warm coats to street dogs",
                 OpportunityCategory.SHELTER_CARE, UrgencyLevel.HIGH,
                 "South Extension", "Delhi", 28.57, 77.22,
                 LocalDateTime.now().plusDays(2), LocalDateTime.now().plusDays(2).plusHours(4),
-                LocalDateTime.now().plusDays(1), 5, 4.0, OpportunityStatus.UPCOMING, null
+                LocalDateTime.now().plusDays(1), 5, 4.0, OpportunityStatus.UPCOMING, null, "Warm gloves"
         );
         MvcResult oppRes = mockMvc.perform(post("/api/v1/opportunities")
                         .header("Authorization", "Bearer " + ngoToken)
@@ -140,7 +146,7 @@ class DatabaseLifecycleIntegrationTest {
                 OpportunityCategory.MEDICAL_AID, UrgencyLevel.NORMAL,
                 "Hauz Khas", "Delhi", 28.55, 77.20,
                 LocalDateTime.now().plusDays(4), LocalDateTime.now().plusDays(4).plusHours(3),
-                LocalDateTime.now().plusDays(3), 5, 3.0, OpportunityStatus.UPCOMING, null
+                LocalDateTime.now().plusDays(3), 5, 3.0, OpportunityStatus.UPCOMING, null, null
         );
         long opp2Id = objectMapper.readTree(
                 mockMvc.perform(post("/api/v1/opportunities")

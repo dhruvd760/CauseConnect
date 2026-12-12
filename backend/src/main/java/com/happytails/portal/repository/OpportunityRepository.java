@@ -24,5 +24,7 @@ public interface OpportunityRepository extends JpaRepository<Opportunity, Long>,
 
     Page<Opportunity> findByStatus(OpportunityStatus status, Pageable pageable);
 
+    Page<Opportunity> findByNgoId(Long ngoId, Pageable pageable);
+
     long countByStatus(OpportunityStatus status);
 }

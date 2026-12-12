@@ -11,6 +11,8 @@ spring:
     show-sql: true
 
 app:
+  auth:
+    allow-admin-registration: true
   jwt:
     secret: ${JWT_SECRET:dev-only-happy-tails-secret-key-at-least-256-bits-long-for-hs256}
 

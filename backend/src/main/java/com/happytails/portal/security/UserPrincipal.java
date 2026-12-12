@@ -21,6 +21,7 @@ public class UserPrincipal implements UserDetails, OAuth2User {
     private final String fullName;
     private final String password;
     private final Role role;
+    private final boolean active;
     private final Collection<? extends GrantedAuthority> authorities;
     private Map<String, Object> attributes;
 
@@ -30,6 +31,7 @@ public class UserPrincipal implements UserDetails, OAuth2User {
         this.fullName = user.getFullName();
         this.password = user.getPasswordHash() != null ? user.getPasswordHash() : "";
         this.role = user.getRole();
+        this.active = user.getActive() == null || user.getActive();
         this.authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
         this.attributes = Collections.emptyMap();
     }
@@ -81,6 +83,6 @@ public class UserPrincipal implements UserDetails, OAuth2User {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return active;
     }
 }

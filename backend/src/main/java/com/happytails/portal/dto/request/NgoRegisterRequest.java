@@ -42,6 +42,8 @@ public record NgoRegisterRequest(
         String address,
         String city,
         Double latitude,
-        Double longitude
+        Double longitude,
+        String securityQuestion,
+        String securityAnswer
 ) {
 }

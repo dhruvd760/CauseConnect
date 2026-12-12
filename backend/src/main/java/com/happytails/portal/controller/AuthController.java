@@ -1,10 +1,12 @@
 package com.happytails.portal.controller;
 
+import com.happytails.portal.dto.request.ForgotPasswordRequest;
 import com.happytails.portal.dto.request.LoginRequest;
 import com.happytails.portal.dto.request.RefreshTokenRequest;
 import com.happytails.portal.dto.request.RegisterRequest;
 import com.happytails.portal.dto.request.UpdateProfileRequest;
 import com.happytails.portal.dto.response.AuthResponse;
+import com.happytails.portal.dto.response.SecurityQuestionResponse;
 import com.happytails.portal.dto.response.UserResponse;
 import com.happytails.portal.security.UserPrincipal;
 import com.happytails.portal.service.AuthService;
@@ -78,5 +80,18 @@ public class AuthController {
                 && !googleClientId.isBlank()
                 && !"not-configured".equals(googleClientId);
         return ResponseEntity.ok(Map.of("googleEnabled", configured));
+    }
+
+    @GetMapping("/forgot-password/question")
+    @Operation(summary = "Get security question for password reset")
+    public ResponseEntity<SecurityQuestionResponse> getSecurityQuestion(@RequestParam String email) {
+        return ResponseEntity.ok(authService.getSecurityQuestion(email));
+    }
+
+    @PostMapping("/forgot-password/reset")
+    @Operation(summary = "Reset password using security question answer")
+    public ResponseEntity<Map<String, String>> resetPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.resetPasswordWithSecurityQuestion(request);
+        return ResponseEntity.ok(Map.of("message", "Password reset successfully."));
     }
 }

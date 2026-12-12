@@ -25,9 +25,9 @@ public interface ParticipationRecordRepository extends JpaRepository<Participati
 
     long countByVolunteerIdAndAttendanceStatus(Long volunteerId, AttendanceStatus status);
 
-    @Query("SELECT COALESCE(SUM(p.hoursLogged), 0.0) FROM ParticipationRecord p WHERE p.volunteer.id = :volunteerId AND p.attendanceStatus = 'COMPLETED'")
+    @Query("SELECT COALESCE(SUM(p.hoursLogged), 0.0) FROM ParticipationRecord p WHERE p.volunteer.id = :volunteerId AND p.attendanceStatus IN ('COMPLETED', 'PRESENT')")
     Double sumCompletedHoursByVolunteerId(@Param("volunteerId") Long volunteerId);
 
-    @Query("SELECT COALESCE(SUM(p.hoursLogged), 0.0) FROM ParticipationRecord p WHERE p.attendanceStatus = 'COMPLETED'")
+    @Query("SELECT COALESCE(SUM(p.hoursLogged), 0.0) FROM ParticipationRecord p WHERE p.attendanceStatus IN ('COMPLETED', 'PRESENT')")
     Double sumAllCompletedHours();
 }

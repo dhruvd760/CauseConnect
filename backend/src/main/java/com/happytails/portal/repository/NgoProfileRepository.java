@@ -1,6 +1,7 @@
 package com.happytails.portal.repository;
 
 import com.happytails.portal.entity.NgoProfile;
+import com.happytails.portal.entity.enums.NgoVerificationStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,5 +17,9 @@ public interface NgoProfileRepository extends JpaRepository<NgoProfile, Long> {
 
     Page<NgoProfile> findByVerifiedTrue(Pageable pageable);
 
+    Page<NgoProfile> findByVerificationStatus(NgoVerificationStatus status, Pageable pageable);
+
     long countByVerifiedTrue();
+
+    long countByVerificationStatus(NgoVerificationStatus status);
 }

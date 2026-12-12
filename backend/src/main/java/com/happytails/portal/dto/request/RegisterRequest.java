@@ -24,6 +24,8 @@ public record RegisterRequest(
         String city,
         Double latitude,
         Double longitude,
-        Boolean availableForRescue
+        Boolean availableForRescue,
+        String securityQuestion,
+        String securityAnswer
 ) {
 }

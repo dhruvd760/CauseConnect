@@ -1,6 +1,7 @@
 package com.happytails.portal.dto.response;
 
 import com.happytails.portal.entity.NgoProfile;
+import com.happytails.portal.entity.enums.NgoVerificationStatus;
 
 import java.time.LocalDateTime;
 
@@ -19,6 +20,8 @@ public record NgoProfileResponse(
         Double latitude,
         Double longitude,
         Boolean verified,
+        NgoVerificationStatus verificationStatus,
+        String rejectionReason,
         Long adminUserId,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
@@ -39,6 +42,8 @@ public record NgoProfileResponse(
                 ngo.getLatitude(),
                 ngo.getLongitude(),
                 ngo.getVerified(),
+                ngo.getVerificationStatus(),
+                ngo.getRejectionReason(),
                 ngo.getAdminUser().getId(),
                 ngo.getCreatedAt(),
                 ngo.getUpdatedAt()

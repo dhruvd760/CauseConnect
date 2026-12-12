@@ -125,7 +125,7 @@ export async function apiRequest<T>(
     throw new ApiError(
       "Cannot reach the backend server at " +
         API_BASE_URL +
-        ". Make sure Spring Boot is running on port 8080, or switch to Demo Mode.",
+        ". Make sure the Spring Boot backend is running on port 8080.",
       0,
       "Network Error"
     );

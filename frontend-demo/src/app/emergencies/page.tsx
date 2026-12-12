@@ -16,7 +16,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
 
 export default function EmergenciesPage() {
-  const { user, demoMode } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const [cases, setCases] = useState<RescueCaseResponse[]>([]);
@@ -35,7 +35,7 @@ export default function EmergenciesPage() {
   });
 
   const loadCases = async () => {
-    if (!user && !demoMode) {
+    if (!user) {
       setLoading(false);
       return;
     }
@@ -53,7 +53,7 @@ export default function EmergenciesPage() {
   useEffect(() => {
     loadCases();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, demoMode]);
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -270,7 +270,7 @@ export default function EmergenciesPage() {
             Reported Rescue Cases
           </h2>
 
-          {!user && !demoMode ? (
+          {!user ? (
             <EmptyState
               title="Sign in to view rescue case details"
               description="For reporter privacy, only authenticated NGOs or the original reporter can view case logs."

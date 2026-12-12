@@ -1,5 +1,6 @@
 package com.happytails.portal.entity;
 
+import com.happytails.portal.entity.enums.NgoVerificationStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -69,6 +70,14 @@ public class NgoProfile {
     @Column(nullable = false)
     @Builder.Default
     private Boolean verified = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private NgoVerificationStatus verificationStatus = NgoVerificationStatus.PENDING;
+
+    @Column(length = 500)
+    private String rejectionReason;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "admin_user_id", nullable = false, unique = true)

@@ -97,6 +97,9 @@ public class Opportunity {
     @Column(length = 500)
     private String bannerImageUrl;
 
+    @Column(length = 500)
+    private String requirements;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

@@ -28,6 +28,7 @@ public record OpportunityResponse(
         Double creditedHours,
         OpportunityStatus status,
         String bannerImageUrl,
+        String requirements,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -53,6 +54,7 @@ public record OpportunityResponse(
                 opp.getCreditedHours(),
                 opp.getStatus(),
                 opp.getBannerImageUrl(),
+                opp.getRequirements(),
                 opp.getCreatedAt(),
                 opp.getUpdatedAt()
         );

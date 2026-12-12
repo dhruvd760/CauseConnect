@@ -22,7 +22,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function HomePage() {
-  const { demoMode, user } = useAuth();
+  const { user } = useAuth();
   const [stats, setStats] = useState<PublicStatsResponse | null>(null);
   const [opportunities, setOpportunities] = useState<OpportunityResponse[]>([]);
   const [ngos, setNgos] = useState<NgoProfileResponse[]>([]);
@@ -57,7 +57,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [demoMode]);
+  }, []);
 
   return (
     <div>

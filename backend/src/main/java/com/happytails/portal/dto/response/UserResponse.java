@@ -18,6 +18,7 @@ public record UserResponse(
         Double latitude,
         Double longitude,
         Boolean availableForRescue,
+        Boolean active,
         LocalDateTime createdAt
 ) {
     public static UserResponse from(User user) {
@@ -33,6 +34,7 @@ public record UserResponse(
                 user.getLatitude(),
                 user.getLongitude(),
                 user.getAvailableForRescue(),
+                user.getActive(),
                 user.getCreatedAt()
         );
     }

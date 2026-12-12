@@ -86,6 +86,27 @@ public class OpportunityController {
         return ResponseEntity.ok(opportunityService.updateOpportunity(id, request, principal));
     }
 
+    @PatchMapping("/{id}/publish")
+    @PreAuthorize("hasAnyRole('NGO_ADMIN', 'ADMIN')")
+    @Operation(summary = "Publish a draft opportunity (verified NGO_ADMIN or ADMIN)")
+    public ResponseEntity<OpportunityResponse> publish(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(opportunityService.publishOpportunity(id, principal));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('NGO_ADMIN', 'ADMIN')")
+    @Operation(summary = "Delete an opportunity without applications (owning NGO_ADMIN or ADMIN)")
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        opportunityService.deleteOpportunity(id, principal);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/{id}/complete")
     @PreAuthorize("hasAnyRole('NGO_ADMIN', 'ADMIN')")
     @Operation(summary = "Mark opportunity completed and credit verified volunteer hours")

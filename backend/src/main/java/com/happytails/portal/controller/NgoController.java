@@ -4,9 +4,13 @@ import com.happytails.portal.dto.request.NgoRegisterRequest;
 import com.happytails.portal.dto.request.NgoUpdateRequest;
 import com.happytails.portal.dto.response.NgoProfileResponse;
 import com.happytails.portal.dto.response.NgoRegistrationResponse;
+import com.happytails.portal.dto.response.OpportunityResponse;
 import com.happytails.portal.dto.response.ParticipationRecordResponse;
+import com.happytails.portal.dto.response.VolunteerApplicationResponse;
 import com.happytails.portal.security.UserPrincipal;
+import com.happytails.portal.service.ApplicationService;
 import com.happytails.portal.service.NgoService;
+import com.happytails.portal.service.OpportunityService;
 import com.happytails.portal.service.ParticipationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +33,8 @@ public class NgoController {
 
     private final NgoService ngoService;
     private final ParticipationService participationService;
+    private final OpportunityService opportunityService;
+    private final ApplicationService applicationService;
 
     @PostMapping("/register")
     @Operation(summary = "Register a new NGO and its admin account", description = "Atomically creates an NGO_ADMIN user and NgoProfile. Protected by reCAPTCHA v3 when enabled.")
@@ -77,5 +83,25 @@ public class NgoController {
             @PageableDefault(size = 20) Pageable pageable
     ) {
         return ResponseEntity.ok(participationService.getNgoParticipations(principal.getId(), pageable));
+    }
+
+    @GetMapping("/me/opportunities")
+    @PreAuthorize("hasRole('NGO_ADMIN')")
+    @Operation(summary = "Get all opportunities created by the current NGO (including drafts)")
+    public ResponseEntity<Page<OpportunityResponse>> getMyNgoOpportunities(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        return ResponseEntity.ok(opportunityService.getMyNgoOpportunities(principal.getId(), pageable));
+    }
+
+    @GetMapping("/me/applications")
+    @PreAuthorize("hasRole('NGO_ADMIN')")
+    @Operation(summary = "Get all volunteer applications across the current NGO's opportunities")
+    public ResponseEntity<Page<VolunteerApplicationResponse>> getMyNgoApplications(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        return ResponseEntity.ok(applicationService.getNgoApplications(principal.getId(), pageable));
     }
 }

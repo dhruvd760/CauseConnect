@@ -27,7 +27,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 export default function OpportunityDetailPage() {
   const params = useParams();
   const id = Number(params.id);
-  const { user, demoMode } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const [opportunity, setOpportunity] = useState<OpportunityResponse | null>(null);
@@ -70,7 +70,7 @@ export default function OpportunityDetailPage() {
     return () => {
       active = false;
     };
-  }, [id, user, demoMode]);
+  }, [id, user]);
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();

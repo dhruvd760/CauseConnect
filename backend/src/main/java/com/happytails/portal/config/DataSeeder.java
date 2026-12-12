@@ -31,8 +31,23 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.count() > 0) {
-            log.info("Database already contains data; skipping dev DataSeeder.");
+        // Always ensure the platform ADMIN account exists in dev profile
+        if (!userRepository.existsByEmail("admin@platform.org")) {
+            userRepository.save(User.builder()
+                    .fullName("Platform Admin")
+                    .email("admin@platform.org")
+                    .passwordHash(passwordEncoder.encode("Admin123!"))
+                    .phone("+91-9800000000")
+                    .provider(AuthProvider.LOCAL)
+                    .role(Role.ADMIN)
+                    .city("Mumbai")
+                    .active(true)
+                    .build());
+            log.info("Created dev Platform Admin account: admin@platform.org");
+        }
+
+        if (ngoProfileRepository.count() > 0) {
+            log.info("Database already contains NGO/demo data; skipping sample data seeding.");
             return;
         }
 
@@ -64,6 +79,7 @@ public class DataSeeder implements CommandLineRunner {
                 .latitude(19.0600)
                 .longitude(72.8295)
                 .verified(true)
+                .verificationStatus(NgoVerificationStatus.VERIFIED)
                 .adminUser(happyTailsAdmin)
                 .build());
 
@@ -92,6 +108,7 @@ public class DataSeeder implements CommandLineRunner {
                 .latitude(12.9784)
                 .longitude(77.6408)
                 .verified(true)
+                .verificationStatus(NgoVerificationStatus.VERIFIED)
                 .adminUser(pawsCareAdmin)
                 .build());
 

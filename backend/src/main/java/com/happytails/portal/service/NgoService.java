@@ -8,6 +8,7 @@ import com.happytails.portal.dto.response.NgoRegistrationResponse;
 import com.happytails.portal.entity.NgoProfile;
 import com.happytails.portal.entity.User;
 import com.happytails.portal.entity.enums.AuthProvider;
+import com.happytails.portal.entity.enums.NgoVerificationStatus;
 import com.happytails.portal.entity.enums.Role;
 import com.happytails.portal.exception.ResourceNotFoundException;
 import com.happytails.portal.exception.UnauthorizedResourceAccessException;
@@ -45,6 +46,10 @@ public class NgoService {
                 .fullName(request.adminFullName().trim())
                 .email(normalizedEmail)
                 .passwordHash(passwordEncoder.encode(request.password()))
+                .securityQuestion(request.securityQuestion() != null && !request.securityQuestion().isBlank()
+                        ? request.securityQuestion().trim() : null)
+                .securityAnswerHash(request.securityAnswer() != null && !request.securityAnswer().isBlank()
+                        ? passwordEncoder.encode(request.securityAnswer().trim().toLowerCase()) : null)
                 .phone(request.adminPhone())
                 .provider(AuthProvider.LOCAL)
                 .role(Role.NGO_ADMIN)
@@ -69,6 +74,7 @@ public class NgoService {
                 .latitude(request.latitude())
                 .longitude(request.longitude())
                 .verified(false)
+                .verificationStatus(NgoVerificationStatus.PENDING)
                 .adminUser(adminUser)
                 .build();
         ngoProfile = ngoProfileRepository.save(ngoProfile);

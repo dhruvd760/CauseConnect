@@ -44,7 +44,9 @@ class AuthIntegrationTest {
                 "Pune",
                 18.5204,
                 73.8567,
-                true
+                true,
+                "What is your favorite animal?",
+                "Dog"
         );
 
         MvcResult regResult = mockMvc.perform(post("/api/v1/auth/register")
@@ -98,5 +100,23 @@ class AuthIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new RefreshTokenRequest(refreshToken))))
                 .andExpect(status().isUnauthorized());
+
+        // Forgot password via security question
+        mockMvc.perform(get("/api/v1/auth/forgot-password/question")
+                        .param("email", "aarav.phase1@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.securityQuestion").value("What is your favorite animal?"));
+
+        mockMvc.perform(post("/api/v1/auth/forgot-password/reset")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"aarav.phase1@example.com\",\"securityAnswer\":\"dog\",\"newPassword\":\"NewPassword123!\"}"))
+                .andExpect(status().isOk());
+
+        // Login with new password succeeds
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("aarav.phase1@example.com", "NewPassword123!"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty());
     }
 }

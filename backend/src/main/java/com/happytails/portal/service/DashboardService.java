@@ -34,7 +34,8 @@ public class DashboardService {
                 .getContent();
 
         List<ParticipationRecord> completedRecords = allRecords.stream()
-                .filter(r -> r.getAttendanceStatus() == AttendanceStatus.COMPLETED)
+                .filter(r -> r.getAttendanceStatus() == AttendanceStatus.COMPLETED
+                        || r.getAttendanceStatus() == AttendanceStatus.PRESENT)
                 .toList();
 
         double totalHours = completedRecords.stream()

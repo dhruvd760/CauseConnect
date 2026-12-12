@@ -1,34 +1,19 @@
-import { demoStore } from "@/data/demoStore";
 import { apiRequest, clearTokens, getRefreshToken, setTokens } from "@/lib/apiClient";
-import { BACKEND_ORIGIN, isDemoModeEnabled, USER_STORAGE_KEY } from "@/lib/config";
-import { AuthResponse, LoginRequest, RegisterRequest, UpdateProfileRequest, UserResponse } from "@/types/api";
+import { BACKEND_ORIGIN, USER_STORAGE_KEY } from "@/lib/config";
+import {
+  AuthResponse,
+  LoginRequest,
+  RegisterRequest,
+  UpdateProfileRequest,
+  UserResponse,
+} from "@/types/api";
 
 export const authService = {
   async login(payload: LoginRequest, recaptchaToken?: string): Promise<AuthResponse> {
-    if (isDemoModeEnabled()) {
-      const normalized = payload.email.trim().toLowerCase();
-      const user =
-        normalized.includes("ngo") || normalized.includes("admin@")
-          ? demoStore.users.ngoAdmin
-          : demoStore.users.volunteer;
-      const auth: AuthResponse = {
-        accessToken: "demo-jwt-token",
-        refreshToken: "demo-refresh-token",
-        tokenType: "Bearer",
-        expiresInMs: 86400000,
-        user: { ...user, email: normalized },
-      };
-      setTokens(auth.accessToken, auth.refreshToken);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(auth.user));
-      }
-      return auth;
-    }
-
     const res = await apiRequest<AuthResponse>("/auth/login", {
       method: "POST",
       auth: false,
-      recaptchaToken: recaptchaToken || "demo-bypass",
+      recaptchaToken: recaptchaToken || "bypass",
       body: JSON.stringify(payload),
     });
     setTokens(res.accessToken, res.refreshToken);
@@ -39,37 +24,10 @@ export const authService = {
   },
 
   async register(payload: RegisterRequest, recaptchaToken?: string): Promise<AuthResponse> {
-    if (isDemoModeEnabled()) {
-      const newUser: UserResponse = {
-        id: demoStore.genId(),
-        fullName: payload.fullName,
-        email: payload.email.toLowerCase(),
-        phone: payload.phone,
-        provider: "LOCAL",
-        role: payload.role || "VOLUNTEER",
-        skills: payload.skills,
-        city: payload.city,
-        availableForRescue: Boolean(payload.availableForRescue),
-        createdAt: new Date().toISOString(),
-      };
-      const auth: AuthResponse = {
-        accessToken: "demo-jwt-token",
-        refreshToken: "demo-refresh-token",
-        tokenType: "Bearer",
-        expiresInMs: 86400000,
-        user: newUser,
-      };
-      setTokens(auth.accessToken, auth.refreshToken);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(newUser));
-      }
-      return auth;
-    }
-
     const res = await apiRequest<AuthResponse>("/auth/register", {
       method: "POST",
       auth: false,
-      recaptchaToken: recaptchaToken || "demo-bypass",
+      recaptchaToken: recaptchaToken || "bypass",
       body: JSON.stringify(payload),
     });
     setTokens(res.accessToken, res.refreshToken);
@@ -80,13 +38,6 @@ export const authService = {
   },
 
   async getCurrentUser(): Promise<UserResponse> {
-    if (isDemoModeEnabled()) {
-      if (typeof window !== "undefined") {
-        const raw = window.localStorage.getItem(USER_STORAGE_KEY);
-        if (raw) return JSON.parse(raw) as UserResponse;
-      }
-      return demoStore.users.volunteer;
-    }
     const user = await apiRequest<UserResponse>("/auth/me");
     if (typeof window !== "undefined") {
       window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
@@ -95,21 +46,6 @@ export const authService = {
   },
 
   async updateProfile(payload: UpdateProfileRequest): Promise<UserResponse> {
-    if (isDemoModeEnabled()) {
-      const current = await this.getCurrentUser();
-      const updated: UserResponse = {
-        ...current,
-        fullName: payload.fullName,
-        phone: payload.phone,
-        city: payload.city,
-        skills: payload.skills,
-        availableForRescue: Boolean(payload.availableForRescue),
-      };
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
-      }
-      return updated;
-    }
     const updated = await apiRequest<UserResponse>("/auth/me", {
       method: "PUT",
       body: JSON.stringify(payload),
@@ -121,9 +57,6 @@ export const authService = {
   },
 
   async getOAuth2Status(): Promise<{ googleEnabled: boolean }> {
-    if (isDemoModeEnabled()) {
-      return { googleEnabled: false };
-    }
     try {
       return await apiRequest<{ googleEnabled: boolean }>("/auth/oauth2/status", {
         auth: false,
@@ -135,7 +68,7 @@ export const authService = {
 
   async logout(): Promise<void> {
     const refreshToken = getRefreshToken();
-    if (!isDemoModeEnabled() && refreshToken) {
+    if (refreshToken) {
       try {
         await apiRequest<void>("/auth/logout", {
           method: "POST",
@@ -154,5 +87,24 @@ export const authService = {
 
   getGoogleOAuthUrl(): string {
     return `${BACKEND_ORIGIN}/oauth2/authorization/google`;
+  },
+
+  async getSecurityQuestion(email: string): Promise<{ email: string; securityQuestion: string }> {
+    return apiRequest<{ email: string; securityQuestion: string }>(
+      `/auth/forgot-password/question?email=${encodeURIComponent(email.trim())}`,
+      { auth: false }
+    );
+  },
+
+  async resetPasswordWithSecurityQuestion(
+    email: string,
+    securityAnswer: string,
+    newPassword: string
+  ): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>("/auth/forgot-password/reset", {
+      method: "POST",
+      auth: false,
+      body: JSON.stringify({ email, securityAnswer, newPassword }),
+    });
   },
 };

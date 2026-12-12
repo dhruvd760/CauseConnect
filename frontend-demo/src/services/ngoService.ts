@@ -1,11 +1,12 @@
-import { demoStore } from "@/data/demoStore";
 import { apiRequest, setTokens } from "@/lib/apiClient";
-import { isDemoModeEnabled, USER_STORAGE_KEY } from "@/lib/config";
+import { USER_STORAGE_KEY } from "@/lib/config";
 import {
   NgoProfileResponse,
   NgoRegisterRequest,
   NgoRegistrationResponse,
+  OpportunityResponse,
   PageResponse,
+  VolunteerApplicationResponse,
 } from "@/types/api";
 
 export const ngoService = {
@@ -13,55 +14,10 @@ export const ngoService = {
     payload: NgoRegisterRequest,
     recaptchaToken?: string
   ): Promise<NgoRegistrationResponse> {
-    if (isDemoModeEnabled()) {
-      const adminId = demoStore.genId();
-      const ngoId = demoStore.genId();
-      const ngo: NgoProfileResponse = {
-        id: ngoId,
-        organizationName: payload.organizationName,
-        registrationNumber: payload.registrationNumber,
-        missionStatement: payload.missionStatement,
-        description: payload.description,
-        contactEmail: payload.contactEmail,
-        contactPhone: payload.contactPhone,
-        websiteUrl: payload.websiteUrl,
-        address: payload.address,
-        city: payload.city,
-        verified: true,
-        adminUserId: adminId,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      demoStore.ngos.unshift(ngo);
-      const user = {
-        id: adminId,
-        fullName: payload.adminFullName,
-        email: payload.adminEmail.toLowerCase(),
-        phone: payload.adminPhone,
-        provider: "LOCAL" as const,
-        role: "NGO_ADMIN" as const,
-        city: payload.city,
-        availableForRescue: false,
-        createdAt: new Date().toISOString(),
-      };
-      setTokens("demo-jwt-token", "demo-refresh-token");
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-      }
-      return {
-        accessToken: "demo-jwt-token",
-        refreshToken: "demo-refresh-token",
-        tokenType: "Bearer",
-        expiresInMs: 86400000,
-        user,
-        ngo,
-      };
-    }
-
     const res = await apiRequest<NgoRegistrationResponse>("/ngos/register", {
       method: "POST",
       auth: false,
-      recaptchaToken: recaptchaToken || "demo-bypass",
+      recaptchaToken: recaptchaToken || "bypass",
       body: JSON.stringify(payload),
     });
     setTokens(res.accessToken, res.refreshToken);
@@ -72,24 +28,12 @@ export const ngoService = {
   },
 
   async getVerifiedNgos(page = 0, size = 12): Promise<PageResponse<NgoProfileResponse>> {
-    if (isDemoModeEnabled()) {
-      return {
-        content: demoStore.ngos,
-        totalElements: demoStore.ngos.length,
-        totalPages: 1,
-        number: 0,
-        size,
-      };
-    }
     return apiRequest<PageResponse<NgoProfileResponse>>(`/ngos?page=${page}&size=${size}`, {
       auth: false,
     });
   },
 
   async getMyNgo(): Promise<NgoProfileResponse> {
-    if (isDemoModeEnabled()) {
-      return demoStore.ngos[0];
-    }
     return apiRequest<NgoProfileResponse>("/ngos/me");
   },
 
@@ -97,17 +41,17 @@ export const ngoService = {
     id: number,
     payload: Partial<NgoProfileResponse>
   ): Promise<NgoProfileResponse> {
-    if (isDemoModeEnabled()) {
-      const idx = demoStore.ngos.findIndex((n) => n.id === id);
-      if (idx !== -1) {
-        demoStore.ngos[idx] = { ...demoStore.ngos[idx], ...payload };
-        return demoStore.ngos[idx];
-      }
-      return demoStore.ngos[0];
-    }
     return apiRequest<NgoProfileResponse>(`/ngos/${id}`, {
       method: "PUT",
       body: JSON.stringify(payload),
     });
+  },
+
+  async getMyOpportunities(page = 0, size = 20): Promise<PageResponse<OpportunityResponse>> {
+    return apiRequest<PageResponse<OpportunityResponse>>(`/ngos/me/opportunities?page=${page}&size=${size}`);
+  },
+
+  async getMyApplications(page = 0, size = 20): Promise<PageResponse<VolunteerApplicationResponse>> {
+    return apiRequest<PageResponse<VolunteerApplicationResponse>>(`/ngos/me/applications?page=${page}&size=${size}`);
   },
 };

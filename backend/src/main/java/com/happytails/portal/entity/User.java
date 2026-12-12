@@ -43,6 +43,12 @@ public class User {
     @Column(length = 255)
     private String passwordHash;
 
+    @Column(length = 255)
+    private String securityQuestion;
+
+    @Column(length = 255)
+    private String securityAnswerHash;
+
     @Column(length = 30)
     private String phone;
 
@@ -74,6 +80,10 @@ public class User {
     @Column(nullable = false)
     @Builder.Default
     private Boolean availableForRescue = false;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean active = true;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

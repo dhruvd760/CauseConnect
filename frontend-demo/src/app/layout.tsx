@@ -3,7 +3,6 @@ import "./globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ToastProvider } from "@/hooks/useToast";
 import { Navbar } from "@/components/Navbar";
-import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
@@ -22,7 +21,6 @@ export default function RootLayout({
       <body className="font-sans min-h-screen flex flex-col bg-cream-50 text-stone-900 antialiased">
         <ToastProvider>
           <AuthProvider>
-            <DemoBanner />
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />

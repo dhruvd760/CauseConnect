@@ -49,6 +49,7 @@ public record OpportunityRequest(
         Double creditedHours,
 
         OpportunityStatus status,
-        String bannerImageUrl
+        String bannerImageUrl,
+        String requirements
 ) {
 }

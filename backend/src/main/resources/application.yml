@@ -32,6 +32,8 @@ spring:
               - profile
 
 app:
+  auth:
+    allow-admin-registration: ${ALLOW_ADMIN_REGISTRATION:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   jwt:

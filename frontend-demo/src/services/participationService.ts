@@ -1,24 +1,13 @@
-import { demoStore } from "@/data/demoStore";
 import { apiRequest } from "@/lib/apiClient";
-import { isDemoModeEnabled, USER_STORAGE_KEY } from "@/lib/config";
 import {
   AttendanceStatus,
   PageResponse,
   ParticipationRecordResponse,
-  UserResponse,
   VolunteerDashboardResponse,
 } from "@/types/api";
 
 export const participationService = {
   async getVolunteerDashboard(): Promise<VolunteerDashboardResponse> {
-    if (isDemoModeEnabled()) {
-      const rawUser =
-        typeof window !== "undefined" ? window.localStorage.getItem(USER_STORAGE_KEY) : null;
-      const user: UserResponse = rawUser
-        ? JSON.parse(rawUser)
-        : demoStore.users.volunteer;
-      return demoStore.getDashboardForUser(user);
-    }
     return apiRequest<VolunteerDashboardResponse>("/volunteers/me/dashboard");
   },
 
@@ -26,15 +15,6 @@ export const participationService = {
     page = 0,
     size = 20
   ): Promise<PageResponse<ParticipationRecordResponse>> {
-    if (isDemoModeEnabled()) {
-      const rawUser =
-        typeof window !== "undefined" ? window.localStorage.getItem(USER_STORAGE_KEY) : null;
-      const user: UserResponse = rawUser
-        ? JSON.parse(rawUser)
-        : demoStore.users.volunteer;
-      const list = demoStore.participations.filter((p) => p.volunteerId === user.id);
-      return { content: list, totalElements: list.length, totalPages: 1, number: 0, size };
-    }
     return apiRequest<PageResponse<ParticipationRecordResponse>>(
       `/volunteers/me/participations?page=${page}&size=${size}`
     );
@@ -44,15 +24,6 @@ export const participationService = {
     page = 0,
     size = 20
   ): Promise<PageResponse<ParticipationRecordResponse>> {
-    if (isDemoModeEnabled()) {
-      return {
-        content: demoStore.participations,
-        totalElements: demoStore.participations.length,
-        totalPages: 1,
-        number: 0,
-        size,
-      };
-    }
     return apiRequest<PageResponse<ParticipationRecordResponse>>(
       `/ngos/me/participations?page=${page}&size=${size}`
     );
@@ -63,13 +34,6 @@ export const participationService = {
     hours: number,
     feedback?: string
   ): Promise<ParticipationRecordResponse> {
-    if (isDemoModeEnabled()) {
-      const rec = demoStore.participations.find((p) => p.id === id);
-      if (!rec) throw new Error("Participation record not found");
-      rec.hoursLogged = hours;
-      if (feedback) rec.ngoFeedback = feedback;
-      return rec;
-    }
     return apiRequest<ParticipationRecordResponse>(`/participations/${id}/hours`, {
       method: "PATCH",
       body: JSON.stringify({ hours, feedback }),
@@ -81,18 +45,19 @@ export const participationService = {
     attendanceStatus: AttendanceStatus,
     feedback?: string
   ): Promise<ParticipationRecordResponse> {
-    if (isDemoModeEnabled()) {
-      const rec = demoStore.participations.find((p) => p.id === id);
-      if (!rec) throw new Error("Participation record not found");
-      rec.attendanceStatus = attendanceStatus;
-      if (attendanceStatus === "COMPLETED" && !rec.completedAt) {
-        rec.completedAt = new Date().toISOString();
-      }
-      if (feedback) rec.ngoFeedback = feedback;
-      return rec;
-    }
     return apiRequest<ParticipationRecordResponse>(`/participations/${id}/attendance`, {
       method: "PATCH",
+      body: JSON.stringify({ attendanceStatus, feedback }),
+    });
+  },
+
+  async markAttendanceByApplication(
+    applicationId: number,
+    attendanceStatus: AttendanceStatus,
+    feedback?: string
+  ): Promise<ParticipationRecordResponse> {
+    return apiRequest<ParticipationRecordResponse>(`/applications/${applicationId}/attendance`, {
+      method: "POST",
       body: JSON.stringify({ attendanceStatus, feedback }),
     });
   },

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.happytails.portal.dto.request.*;
 import com.happytails.portal.entity.enums.*;
+import com.happytails.portal.repository.NgoProfileRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -30,6 +31,9 @@ class PortalIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private NgoProfileRepository ngoProfileRepository;
+
     @Test
     void fullEndToEndWorkflow() throws Exception {
         // 1. Register NGO
@@ -37,7 +41,7 @@ class PortalIntegrationTest {
                 "Neha Kapoor", "neha.ngo@example.com", "Password123!", "+91-9000011111",
                 "CareForPaws", "REG-2026-999", "Help stray animals", "Full NGO description",
                 "contact@careforpaws.org", "+91-9000011111", "https://careforpaws.org",
-                null, "MG Road", "Pune", 18.52, 73.85
+                null, "MG Road", "Pune", 18.52, 73.85, null, null
         );
         MvcResult ngoRes = mockMvc.perform(post("/api/v1/ngos/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -48,6 +52,11 @@ class PortalIntegrationTest {
 
         JsonNode ngoJson = objectMapper.readTree(ngoRes.getResponse().getContentAsString());
         String ngoToken = ngoJson.get("accessToken").asText();
+        long ngoId = ngoJson.get("ngo").get("id").asLong();
+        var ngoEntity = ngoProfileRepository.findById(ngoId).orElseThrow();
+        ngoEntity.setVerified(true);
+        ngoEntity.setVerificationStatus(NgoVerificationStatus.VERIFIED);
+        ngoProfileRepository.save(ngoEntity);
 
         // 2. Create Opportunity
         OpportunityRequest oppReq = new OpportunityRequest(
@@ -55,7 +64,7 @@ class PortalIntegrationTest {
                 OpportunityCategory.SHELTER_CARE, UrgencyLevel.HIGH,
                 "Koregaon Park", "Pune", 18.53, 73.89,
                 LocalDateTime.now().plusDays(2), LocalDateTime.now().plusDays(2).plusHours(5),
-                LocalDateTime.now().plusDays(1), 5, 10.0, OpportunityStatus.UPCOMING, null
+                LocalDateTime.now().plusDays(1), 5, 10.0, OpportunityStatus.UPCOMING, null, null
         );
         MvcResult oppRes = mockMvc.perform(post("/api/v1/opportunities")
                         .header("Authorization", "Bearer " + ngoToken)
@@ -78,7 +87,7 @@ class PortalIntegrationTest {
         // 4. Register Volunteer
         RegisterRequest volReq = new RegisterRequest(
                 "Kabir Verma", "kabir.vol@example.com", "Password123!", "+91-9111122222",
-                Role.VOLUNTEER, "Shelter Care", "Pune", 18.52, 73.85, true
+                Role.VOLUNTEER, "Shelter Care", "Pune", 18.52, 73.85, true, null, null
         );
         MvcResult volRes = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

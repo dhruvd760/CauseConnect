@@ -32,6 +32,7 @@ export function Navbar() {
     ...(user?.role === "NGO_ADMIN"
       ? [{ href: "/ngo/dashboard", label: "NGO Dashboard" }]
       : []),
+    { href: "/admin/dashboard", label: "Admin Dashboard" },
   ];
 
   const handleLogout = async () => {
@@ -93,7 +94,9 @@ export function Navbar() {
               <div className="flex items-center gap-2 pl-2 border-l border-stone-200">
                 <Link
                   href={
-                    user.role === "NGO_ADMIN"
+                    user.role === "ADMIN"
+                      ? "/admin/dashboard"
+                      : user.role === "NGO_ADMIN"
                       ? "/ngo/dashboard"
                       : "/volunteer/dashboard"
                   }

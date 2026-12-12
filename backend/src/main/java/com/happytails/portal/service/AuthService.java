@@ -1,10 +1,12 @@
 package com.happytails.portal.service;
 
+import com.happytails.portal.dto.request.ForgotPasswordRequest;
 import com.happytails.portal.dto.request.LoginRequest;
 import com.happytails.portal.dto.request.RefreshTokenRequest;
 import com.happytails.portal.dto.request.RegisterRequest;
 import com.happytails.portal.dto.request.UpdateProfileRequest;
 import com.happytails.portal.dto.response.AuthResponse;
+import com.happytails.portal.dto.response.SecurityQuestionResponse;
 import com.happytails.portal.dto.response.UserResponse;
 import com.happytails.portal.entity.RefreshToken;
 import com.happytails.portal.entity.User;
@@ -17,6 +19,7 @@ import com.happytails.portal.repository.RefreshTokenRepository;
 import com.happytails.portal.repository.UserRepository;
 import com.happytails.portal.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -36,6 +39,9 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
+    @Value("${app.auth.allow-admin-registration:false}")
+    private boolean allowAdminRegistration;
+
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
@@ -44,14 +50,21 @@ public class AuthService {
         }
 
         Role assignedRole = request.role() != null ? request.role() : Role.VOLUNTEER;
-        if (assignedRole == Role.ADMIN || assignedRole == Role.NGO_ADMIN) {
-            throw new InvalidOperationException("Cannot self-register with role " + assignedRole + ". Use NGO registration for NGO accounts.");
+        if (assignedRole == Role.NGO_ADMIN) {
+            throw new InvalidOperationException("Cannot self-register with role NGO_ADMIN. Use NGO registration for NGO accounts.");
+        }
+        if (assignedRole == Role.ADMIN && !allowAdminRegistration) {
+            throw new InvalidOperationException("Admin self-registration is disabled in this environment.");
         }
 
         User user = User.builder()
                 .fullName(request.fullName().trim())
                 .email(normalizedEmail)
                 .passwordHash(passwordEncoder.encode(request.password()))
+                .securityQuestion(request.securityQuestion() != null && !request.securityQuestion().isBlank()
+                        ? request.securityQuestion().trim() : null)
+                .securityAnswerHash(request.securityAnswer() != null && !request.securityAnswer().isBlank()
+                        ? passwordEncoder.encode(request.securityAnswer().trim().toLowerCase()) : null)
                 .phone(request.phone())
                 .provider(AuthProvider.LOCAL)
                 .role(assignedRole)
@@ -131,6 +144,35 @@ public class AuthService {
             user.setAvailableForRescue(request.availableForRescue());
         }
         return UserResponse.from(userRepository.save(user));
+    }
+
+    @Transactional(readOnly = true)
+    public SecurityQuestionResponse getSecurityQuestion(String email) {
+        String normalizedEmail = email.trim().toLowerCase();
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("No account found with email: " + normalizedEmail));
+        if (user.getSecurityQuestion() == null || user.getSecurityQuestion().isBlank()
+                || user.getSecurityAnswerHash() == null) {
+            throw new InvalidOperationException("No security question is configured for this account.");
+        }
+        return new SecurityQuestionResponse(user.getEmail(), user.getSecurityQuestion());
+    }
+
+    @Transactional
+    public void resetPasswordWithSecurityQuestion(ForgotPasswordRequest request) {
+        String normalizedEmail = request.email().trim().toLowerCase();
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("No account found with email: " + normalizedEmail));
+        if (user.getSecurityAnswerHash() == null) {
+            throw new InvalidOperationException("No security question is configured for this account.");
+        }
+        String normalizedAnswer = request.securityAnswer().trim().toLowerCase();
+        if (!passwordEncoder.matches(normalizedAnswer, user.getSecurityAnswerHash())) {
+            throw new InvalidCredentialsException("Incorrect security answer.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+        refreshTokenRepository.revokeAllByUser(user);
     }
 
     public AuthResponse issueTokens(User user) {
