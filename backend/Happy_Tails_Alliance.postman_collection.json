@@ -1,0 +1,253 @@
+{
+  "info": {
+    "name": "Happy Tails Alliance API v1",
+    "description": "Postman collection for Happy Tails Alliance — Volunteer and NGO Management Portal",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Volunteer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Recaptcha-Token", "value": "test-token" }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aarav Mehta\",\n  \"email\": \"aarav.new@volunteer.org\",\n  \"password\": \"Volunteer123!\",\n  \"phone\": \"+91-9811122233\",\n  \"role\": \"VOLUNTEER\",\n  \"skills\": \"Dog Handling, First Aid\",\n  \"city\": \"Mumbai\",\n  \"availableForRescue\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Recaptcha-Token", "value": "test-token" }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav@volunteer.org\",\n  \"password\": \"Volunteer123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NGOs",
+      "item": [
+        {
+          "name": "Register NGO",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Recaptcha-Token", "value": "test-token" }
+            ],
+            "url": "{{baseUrl}}/ngos/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adminFullName\": \"Meera Joshi\",\n  \"adminEmail\": \"meera@straycare.org\",\n  \"password\": \"NgoAdmin123!\",\n  \"organizationName\": \"Stray Care Collective\",\n  \"registrationNumber\": \"NGO-MH-2026-101\",\n  \"missionStatement\": \"Helping street animals thrive.\",\n  \"contactEmail\": \"hello@straycare.org\",\n  \"city\": \"Mumbai\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Verified NGOs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ngos?page=0&size=10"
+          }
+        },
+        {
+          "name": "Get My NGO Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/ngos/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Opportunities",
+      "item": [
+        {
+          "name": "Search Opportunities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/opportunities?city=Mumbai&status=UPCOMING"
+          }
+        },
+        {
+          "name": "Get Upcoming Opportunities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/opportunities/upcoming"
+          }
+        },
+        {
+          "name": "Get Completed Opportunities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/opportunities/completed"
+          }
+        },
+        {
+          "name": "Create Opportunity (NGO_ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/opportunities",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Weekend Shelter Cleaning\",\n  \"description\": \"Help sanitize kennels and feed rescued dogs.\",\n  \"category\": \"SHELTER_CARE\",\n  \"urgency\": \"NORMAL\",\n  \"locationAddress\": \"Bandra West\",\n  \"city\": \"Mumbai\",\n  \"startDateTime\": \"2026-12-20T09:00:00\",\n  \"endDateTime\": \"2026-12-20T13:00:00\",\n  \"applicationDeadline\": \"2026-12-19T18:00:00\",\n  \"maxVolunteers\": 10,\n  \"creditedHours\": 4.0\n}"
+            }
+          }
+        },
+        {
+          "name": "Complete Opportunity (NGO_ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/opportunities/1/complete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verifiedHours\": 5.0,\n  \"feedback\": \"Thank you for your dedication!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Applications & Participations",
+      "item": [
+        {
+          "name": "Apply to Opportunity (VOLUNTEER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/opportunities/1/apply",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivationNote\": \"I have 2 years of animal rescue experience.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Decide Application (NGO_ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/applications/1/decision",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"ACCEPTED\",\n  \"notes\": \"Application approved.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Volunteer Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/volunteers/me/dashboard"
+          }
+        },
+        {
+          "name": "NGO Participations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/ngos/me/participations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public & Rescue Cases",
+      "item": [
+        {
+          "name": "Public Platform Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/public/stats"
+          }
+        },
+        {
+          "name": "Submit Emergency Rescue Case",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Recaptcha-Token", "value": "test-token" }
+            ],
+            "url": "{{baseUrl}}/cases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animalType\": \"Dog\",\n  \"description\": \"Injured stray dog near railway station\",\n  \"locationAddress\": \"Dadar Station West\",\n  \"city\": \"Mumbai\",\n  \"contactName\": \"Riya Sen\",\n  \"contactPhone\": \"+91-9876543210\",\n  \"urgency\": \"EMERGENCY\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Rescue Case Status (NGO_ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/cases/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ASSIGNED\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

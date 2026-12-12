@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:happy_tails_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+app:
+  jwt:
+    secret: test-only-happy-tails-secret-key-must-be-at-least-256-bits-long-hs256
+    access-token-expiration-ms: 86400000
+    refresh-token-expiration-ms: 604800000
+
+recaptcha:
+  enabled: false
+  secret-key: test-secret

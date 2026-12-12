@@ -1,9 +1,21 @@
+# Maven / Java
 target/
+backend/target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+*.jar
+*.war
+*.class
 
-### STS ###
+# Next.js / Node
+frontend-demo/node_modules/
+frontend-demo/.next/
+frontend-demo/out/
+frontend-demo/.env.local
+frontend-demo/next-env.d.ts
+
+# STS / Eclipse
 .apt_generated
 .classpath
 .factorypath
@@ -12,17 +24,17 @@ target/
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
-.idea
+# IntelliJ IDEA / VS Code
+.idea/
 *.iws
 *.iml
 *.ipr
 out/
-
-### VS Code ###
 .vscode/
 
-### Env & Logs ###
+# Env, Logs & OS
 .env
 .env.local
 *.log
+.DS_Store
+Thumbs.db
