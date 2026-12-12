@@ -50,8 +50,15 @@ export function clearTokens(): void {
 async function parseErrorResponse(res: Response): Promise<ApiError> {
   try {
     const body = await res.json();
-    const message =
+    const fieldMessages =
+      body.errors && typeof body.errors === "object"
+        ? Object.values(body.errors).filter(Boolean).join(" • ")
+        : "";
+    const baseMessage =
       body.detail || body.message || body.title || `Request failed (${res.status})`;
+    const message = fieldMessages
+      ? `${baseMessage}: ${fieldMessages}`
+      : baseMessage;
     return new ApiError(message, res.status, body.title, body.errors);
   } catch {
     return new ApiError(`Request failed with status ${res.status}`, res.status);
@@ -125,7 +132,7 @@ export async function apiRequest<T>(
     throw new ApiError(
       "Cannot reach the backend server at " +
         API_BASE_URL +
-        ". Make sure Spring Boot is running on port 8080, or switch to Demo Mode.",
+        ". Make sure Spring Boot is running on port 8080.",
       0,
       "Network Error"
     );

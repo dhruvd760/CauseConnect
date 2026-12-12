@@ -334,7 +334,7 @@ export default function EmergenciesPage() {
                       </span>
                     </div>
 
-                    {user?.role === "NGO_ADMIN" && (
+                    {(user?.role === "NGO_ADMIN" || user?.role === "ADMIN") && (
                       <select
                         value={c.status}
                         onChange={(e) =>

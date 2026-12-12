@@ -35,8 +35,12 @@ public class ParticipationService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ParticipationRecordResponse> getNgoParticipations(Long adminUserId, Pageable pageable) {
-        NgoProfile ngo = ngoProfileRepository.findByAdminUserId(adminUserId)
+    public Page<ParticipationRecordResponse> getNgoParticipations(UserPrincipal currentUser, Pageable pageable) {
+        if (currentUser.getRole() == Role.ADMIN) {
+            return participationRecordRepository.findAll(pageable)
+                    .map(ParticipationRecordResponse::from);
+        }
+        NgoProfile ngo = ngoProfileRepository.findByAdminUserId(currentUser.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("NGO profile not found for current user."));
         return participationRecordRepository.findByNgoId(ngo.getId(), pageable)
                 .map(ParticipationRecordResponse::from);

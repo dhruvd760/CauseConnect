@@ -7,16 +7,22 @@ export const authService = {
   async login(payload: LoginRequest, recaptchaToken?: string): Promise<AuthResponse> {
     if (isDemoModeEnabled()) {
       const normalized = payload.email.trim().toLowerCase();
-      const user =
-        normalized.includes("ngo") || normalized.includes("admin@")
-          ? demoStore.users.ngoAdmin
-          : demoStore.users.volunteer;
+      if (!payload.password || payload.password.length < 6) {
+        throw new Error("Invalid email or password.");
+      }
+      const demoAccounts = Object.values(demoStore.users);
+      const matched = demoAccounts.find(
+        (u) => u.email.toLowerCase() === normalized
+      );
+      if (!matched) {
+        throw new Error("Invalid email or password.");
+      }
       const auth: AuthResponse = {
         accessToken: "demo-jwt-token",
         refreshToken: "demo-refresh-token",
         tokenType: "Bearer",
         expiresInMs: 86400000,
-        user: { ...user, email: normalized },
+        user: matched,
       };
       setTokens(auth.accessToken, auth.refreshToken);
       if (typeof window !== "undefined") {
@@ -59,6 +65,7 @@ export const authService = {
         expiresInMs: 86400000,
         user: newUser,
       };
+      demoStore.users[`user_${newUser.id}`] = newUser;
       setTokens(auth.accessToken, auth.refreshToken);
       if (typeof window !== "undefined") {
         window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(newUser));

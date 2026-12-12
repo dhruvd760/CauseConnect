@@ -26,8 +26,8 @@ public class ParticipationController {
     private final ParticipationService participationService;
 
     @GetMapping("/volunteers/me/participations")
-    @PreAuthorize("hasRole('VOLUNTEER')")
-    @Operation(summary = "Get current volunteer's participation records")
+    @PreAuthorize("hasAnyRole('VOLUNTEER', 'ADMIN')")
+    @Operation(summary = "Get current user's participation records")
     public ResponseEntity<Page<ParticipationRecordResponse>> getMyParticipations(
             @AuthenticationPrincipal UserPrincipal principal,
             @PageableDefault(size = 20) Pageable pageable

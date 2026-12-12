@@ -39,9 +39,31 @@ export default function RegisterNgoPage() {
       setError("Password must be at least 8 characters long.");
       return;
     }
+    if (!form.adminPhone.trim()) {
+      setError("Admin phone number is required.");
+      return;
+    }
+    if (!form.city.trim()) {
+      setError("City is required.");
+      return;
+    }
+    if (!form.description.trim()) {
+      setError("Organization description is required.");
+      return;
+    }
     setSubmitting(true);
     try {
-      const res = await ngoService.registerNgo(form);
+      const res = await ngoService.registerNgo({
+        ...form,
+        adminFullName: form.adminFullName.trim(),
+        adminEmail: form.adminEmail.trim(),
+        adminPhone: form.adminPhone.trim(),
+        organizationName: form.organizationName.trim(),
+        registrationNumber: form.registrationNumber.trim(),
+        contactEmail: form.contactEmail.trim(),
+        city: form.city.trim(),
+        description: form.description.trim(),
+      });
       setAuthenticatedUser(res.user);
       showToast(`NGO "${res.ngo.organizationName}" registered!`, "success");
       router.push("/ngo/dashboard");
@@ -131,12 +153,14 @@ export default function RegisterNgoPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-1">
-                  Admin Phone
+                  Admin Phone *
                 </label>
                 <input
-                  type="text"
+                  type="tel"
+                  required
                   value={form.adminPhone}
                   onChange={(e) => setForm({ ...form, adminPhone: e.target.value })}
+                  placeholder="+91-9811122233"
                   className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
                 />
               </div>
@@ -190,12 +214,14 @@ export default function RegisterNgoPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-1">
-                  City
+                  City *
                 </label>
                 <input
                   type="text"
+                  required
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  placeholder="Mumbai"
                   className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
                 />
               </div>
@@ -215,12 +241,14 @@ export default function RegisterNgoPage() {
 
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">
-                Description
+                Description *
               </label>
               <textarea
                 rows={3}
+                required
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="Describe your organization's rescue, shelter, or medical aid work..."
                 className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
               />
             </div>

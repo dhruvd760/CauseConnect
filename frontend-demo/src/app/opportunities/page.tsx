@@ -24,7 +24,9 @@ function OpportunitiesContent() {
     : undefined;
 
   const [keyword, setKeyword] = useState("");
+  const [debouncedKeyword, setDebouncedKeyword] = useState("");
   const [city, setCity] = useState("");
+  const [debouncedCity, setDebouncedCity] = useState("");
   const [category, setCategory] = useState<OpportunityCategory | "">("");
   const [urgency, setUrgency] = useState<UrgencyLevel | "">("");
   const [status, setStatus] = useState<OpportunityStatus | "">("UPCOMING");
@@ -34,13 +36,30 @@ function OpportunitiesContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchOpportunities = async () => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedKeyword(keyword.trim());
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [keyword]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedCity(city.trim());
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [city]);
+
+  const fetchOpportunities = async (
+    kw = debouncedKeyword,
+    ct = debouncedCity
+  ) => {
     setLoading(true);
     setError(null);
     try {
       const res = await opportunityService.search({
-        keyword: keyword || undefined,
-        city: city || undefined,
+        keyword: kw || undefined,
+        city: ct || undefined,
         category: category || undefined,
         urgency: urgency || undefined,
         status: status || undefined,
@@ -58,18 +77,27 @@ function OpportunitiesContent() {
   };
 
   useEffect(() => {
-    fetchOpportunities();
+    fetchOpportunities(debouncedKeyword, debouncedCity);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, urgency, status, ngoId, demoMode]);
+  }, [debouncedKeyword, debouncedCity, category, urgency, status, ngoId, demoMode]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchOpportunities();
+    const trimmedKeyword = keyword.trim();
+    const trimmedCity = city.trim();
+    if (trimmedKeyword === debouncedKeyword && trimmedCity === debouncedCity) {
+      fetchOpportunities(trimmedKeyword, trimmedCity);
+    } else {
+      setDebouncedKeyword(trimmedKeyword);
+      setDebouncedCity(trimmedCity);
+    }
   };
 
   const resetFilters = () => {
     setKeyword("");
+    setDebouncedKeyword("");
     setCity("");
+    setDebouncedCity("");
     setCategory("");
     setUrgency("");
     setStatus("UPCOMING");
@@ -108,7 +136,7 @@ function OpportunitiesContent() {
               type="text"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="Filter by city (e.g. Mumbai)"
+              placeholder="City (e.g. Mumbai)"
               className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>

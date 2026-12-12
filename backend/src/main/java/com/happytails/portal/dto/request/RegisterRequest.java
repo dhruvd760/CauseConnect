@@ -18,9 +18,15 @@ public record RegisterRequest(
         @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
         String password,
 
+        @NotBlank(message = "Phone number is required")
+        @Size(max = 30, message = "Phone number must not exceed 30 characters")
         String phone,
+
         Role role,
         String skills,
+
+        @NotBlank(message = "City is required")
+        @Size(max = 100, message = "City must not exceed 100 characters")
         String city,
         Double latitude,
         Double longitude,

@@ -11,6 +11,7 @@ import {
   Calendar,
   Award,
   Pencil,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
@@ -97,7 +98,10 @@ export default function NgoDashboardPage() {
         contactPhone: ngoRes.contactPhone || "",
         city: ngoRes.city || "",
       });
-      const myOpps = oppRes.content.filter((o) => o.ngoId === ngoRes.id);
+      const myOpps =
+        user?.role === "ADMIN"
+          ? oppRes.content
+          : oppRes.content.filter((o) => o.ngoId === ngoRes.id);
       setOpportunities(myOpps);
       setParticipations(partRes.content);
       const draft: Record<number, string> = {};
@@ -107,6 +111,9 @@ export default function NgoDashboardPage() {
       setHoursDraft(draft);
       if (myOpps.length > 0 && !selectedOppId) {
         loadApplicationsForOpp(myOpps[0].id);
+      } else if (myOpps.length === 0) {
+        setSelectedOppId(null);
+        setOppApplications([]);
       }
     } catch (err) {
       showToast(
@@ -133,7 +140,7 @@ export default function NgoDashboardPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (user?.role === "NGO_ADMIN") {
+    if (user?.role === "NGO_ADMIN" || user?.role === "ADMIN") {
       loadData();
     } else {
       setLoading(false);
@@ -277,7 +284,7 @@ export default function NgoDashboardPage() {
     return <LoadingSpinner label="Loading NGO dashboard..." />;
   }
 
-  if (!user || user.role !== "NGO_ADMIN") {
+  if (!user || (user.role !== "NGO_ADMIN" && user.role !== "ADMIN")) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <EmptyState
@@ -342,7 +349,7 @@ export default function NgoDashboardPage() {
             onClick={() => setShowCreateForm(!showCreateForm)}
             className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
           >
-            <Plus className="h-4 w-4" />
+            {showCreateForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {showCreateForm ? "Close Form" : "Publish Opportunity"}
           </button>
         </div>
@@ -682,7 +689,7 @@ export default function NgoDashboardPage() {
           {oppApplications.length === 0 ? (
             <EmptyState
               title="No applications for selected opportunity"
-              description="Select an opportunity on the left to review incoming volunteer applications."
+              description="Select an opportunity from Our Opportunities to review incoming volunteer applications."
             />
           ) : (
             <div className="space-y-3">

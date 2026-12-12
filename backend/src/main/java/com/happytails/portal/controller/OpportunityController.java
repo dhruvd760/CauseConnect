@@ -65,14 +65,14 @@ public class OpportunityController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('NGO_ADMIN')")
-    @Operation(summary = "Create a new opportunity (NGO_ADMIN only)")
+    @PreAuthorize("hasAnyRole('NGO_ADMIN', 'ADMIN')")
+    @Operation(summary = "Create a new opportunity (NGO_ADMIN or ADMIN)")
     public ResponseEntity<OpportunityResponse> create(
             @Valid @RequestBody OpportunityRequest request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(opportunityService.createOpportunity(request, principal.getId()));
+                .body(opportunityService.createOpportunity(request, principal));
     }
 
     @PutMapping("/{id}")

@@ -43,10 +43,10 @@ public class NgoController {
     }
 
     @GetMapping("/me")
-    @PreAuthorize("hasRole('NGO_ADMIN')")
-    @Operation(summary = "Get current NGO admin's organization profile")
+    @PreAuthorize("hasAnyRole('NGO_ADMIN', 'ADMIN')")
+    @Operation(summary = "Get current NGO admin's organization profile (or primary NGO for ADMIN)")
     public ResponseEntity<NgoProfileResponse> getMyNgo(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(ngoService.getMyNgo(principal.getId()));
+        return ResponseEntity.ok(ngoService.getMyNgo(principal));
     }
 
     @GetMapping("/{id}")
@@ -70,12 +70,12 @@ public class NgoController {
     }
 
     @GetMapping("/me/participations")
-    @PreAuthorize("hasRole('NGO_ADMIN')")
-    @Operation(summary = "Get participation records for the current NGO")
+    @PreAuthorize("hasAnyRole('NGO_ADMIN', 'ADMIN')")
+    @Operation(summary = "Get participation records for the current NGO (or all NGOs for ADMIN)")
     public ResponseEntity<Page<ParticipationRecordResponse>> getMyNgoParticipations(
             @AuthenticationPrincipal UserPrincipal principal,
             @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(participationService.getNgoParticipations(principal.getId(), pageable));
+        return ResponseEntity.ok(participationService.getNgoParticipations(principal, pageable));
     }
 }

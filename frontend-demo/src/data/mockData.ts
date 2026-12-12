@@ -34,6 +34,17 @@ export const DEMO_USERS: Record<string, UserResponse> = {
     availableForRescue: false,
     createdAt: "2026-09-01T10:00:00",
   },
+  admin: {
+    id: 99,
+    fullName: "Platform Administrator",
+    email: "superadmin@happytails.org",
+    phone: "+91-9800000001",
+    provider: "LOCAL",
+    role: "ADMIN",
+    city: "Mumbai",
+    availableForRescue: true,
+    createdAt: "2026-09-01T08:00:00",
+  },
 };
 
 export const DEMO_NGOS: NgoProfileResponse[] = [

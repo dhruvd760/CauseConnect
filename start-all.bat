@@ -3,7 +3,7 @@ setlocal
 title Happy Tails Alliance — Full-Stack Launcher
 
 set PROFILE=%1
-if "%PROFILE%"=="" set PROFILE=test
+if "%PROFILE%"=="" set PROFILE=dev
 
 echo ==================================================
 echo   Happy Tails Alliance - Starting Backend + Demo UI

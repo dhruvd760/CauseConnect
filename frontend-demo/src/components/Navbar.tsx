@@ -25,11 +25,11 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/opportunities", label: "Opportunities" },
-    { href: "/emergencies", label: "Emergency Cases" },
-    ...(user?.role === "VOLUNTEER"
-      ? [{ href: "/volunteer/dashboard", label: "Volunteer Dashboard" }]
+    { href: "/emergencies", label: "Emergencies" },
+    ...(user?.role === "VOLUNTEER" || user?.role === "ADMIN"
+      ? [{ href: "/volunteer/dashboard", label: "Dashboard" }]
       : []),
-    ...(user?.role === "NGO_ADMIN"
+    ...(user?.role === "NGO_ADMIN" || user?.role === "ADMIN"
       ? [{ href: "/ngo/dashboard", label: "NGO Dashboard" }]
       : []),
   ];
@@ -43,7 +43,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-16 items-center justify-between gap-4">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0 whitespace-nowrap">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm group-hover:bg-brand-700 transition-colors">
@@ -53,21 +53,21 @@ export function Navbar() {
               <span className="text-lg font-bold tracking-tight text-stone-900">
                 Happy Tails
               </span>
-              <span className="hidden lg:inline-block ml-1.5 text-xs font-medium text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
+              <span className="hidden xl:inline-block ml-1.5 text-xs font-medium text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
                 Alliance
               </span>
             </div>
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1 min-w-0">
             {navLinks.map((link) => {
               const active = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  className={`px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                     active
                       ? "bg-brand-50 text-brand-700"
                       : "text-stone-600 hover:text-stone-900 hover:bg-stone-100/70"
@@ -80,7 +80,7 @@ export function Navbar() {
           </nav>
 
           {/* Right actions */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             <Link
               href="/emergencies#report"
               className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors whitespace-nowrap"
@@ -93,7 +93,7 @@ export function Navbar() {
               <div className="flex items-center gap-2 pl-2 border-l border-stone-200">
                 <Link
                   href={
-                    user.role === "NGO_ADMIN"
+                    user.role === "NGO_ADMIN" || user.role === "ADMIN"
                       ? "/ngo/dashboard"
                       : "/volunteer/dashboard"
                   }
@@ -138,7 +138,7 @@ export function Navbar() {
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-lg text-stone-600 hover:bg-stone-100"
+            className="lg:hidden p-2 rounded-lg text-stone-600 hover:bg-stone-100"
             aria-label="Toggle navigation"
           >
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -148,7 +148,7 @@ export function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1">
+        <div className="lg:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1">
           {navLinks.map((link) => (
             <Link
               key={link.href}

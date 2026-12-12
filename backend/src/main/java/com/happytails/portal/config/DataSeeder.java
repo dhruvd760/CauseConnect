@@ -31,7 +31,23 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.count() > 0) {
+        if (!userRepository.existsByEmail("superadmin@happytails.org")) {
+            userRepository.save(User.builder()
+                    .fullName("Platform Administrator")
+                    .email("superadmin@happytails.org")
+                    .passwordHash(passwordEncoder.encode("Admin123!"))
+                    .phone("+91-9800000001")
+                    .provider(AuthProvider.LOCAL)
+                    .role(Role.ADMIN)
+                    .city("Mumbai")
+                    .latitude(19.0760)
+                    .longitude(72.8777)
+                    .availableForRescue(true)
+                    .build());
+            log.info("Seeded platform ADMIN user (superadmin@happytails.org).");
+        }
+
+        if (userRepository.count() > 1) {
             log.info("Database already contains data; skipping dev DataSeeder.");
             return;
         }

@@ -118,11 +118,12 @@ public class ApplicationService {
     }
 
     @Transactional
-    public VolunteerApplicationResponse withdraw(Long applicationId, Long volunteerId) {
+    public VolunteerApplicationResponse withdraw(Long applicationId, UserPrincipal currentUser) {
         VolunteerApplication application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found with id: " + applicationId));
 
-        if (!application.getVolunteer().getId().equals(volunteerId)) {
+        if (currentUser.getRole() != Role.ADMIN
+                && !application.getVolunteer().getId().equals(currentUser.getId())) {
             throw new UnauthorizedResourceAccessException("You can only withdraw your own applications.");
         }
         if (application.getStatus() != ApplicationStatus.PENDING) {

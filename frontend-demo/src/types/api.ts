@@ -204,7 +204,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   phone?: string;
-  role?: "VOLUNTEER" | "CITIZEN";
+  role?: "VOLUNTEER" | "CITIZEN" | "ADMIN";
   skills?: string;
   city?: string;
   availableForRescue?: boolean;

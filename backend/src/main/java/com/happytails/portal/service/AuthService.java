@@ -44,8 +44,8 @@ public class AuthService {
         }
 
         Role assignedRole = request.role() != null ? request.role() : Role.VOLUNTEER;
-        if (assignedRole == Role.ADMIN || assignedRole == Role.NGO_ADMIN) {
-            throw new InvalidOperationException("Cannot self-register with role " + assignedRole + ". Use NGO registration for NGO accounts.");
+        if (assignedRole == Role.NGO_ADMIN) {
+            throw new InvalidOperationException("Cannot self-register with role NGO_ADMIN. Use NGO registration for NGO accounts.");
         }
 
         User user = User.builder()

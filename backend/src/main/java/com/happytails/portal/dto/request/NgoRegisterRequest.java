@@ -17,6 +17,8 @@ public record NgoRegisterRequest(
         @Size(min = 8, max = 100)
         String password,
 
+        @NotBlank(message = "Admin phone number is required")
+        @Size(max = 30, message = "Admin phone number must not exceed 30 characters")
         String adminPhone,
 
         @NotBlank(message = "Organization name is required")
@@ -30,6 +32,8 @@ public record NgoRegisterRequest(
         @Size(max = 500)
         String missionStatement,
 
+        @NotBlank(message = "Description is required")
+        @Size(max = 4000, message = "Description must not exceed 4000 characters")
         String description,
 
         @NotBlank(message = "Contact email is required")
@@ -40,6 +44,8 @@ public record NgoRegisterRequest(
         String websiteUrl,
         String logoUrl,
         String address,
+        @NotBlank(message = "City is required")
+        @Size(max = 100, message = "City must not exceed 100 characters")
         String city,
         Double latitude,
         Double longitude

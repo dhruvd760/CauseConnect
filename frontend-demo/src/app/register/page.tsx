@@ -18,7 +18,7 @@ export default function RegisterPage() {
     email: "",
     password: "",
     phone: "",
-    role: "VOLUNTEER" as "VOLUNTEER" | "CITIZEN",
+    role: "VOLUNTEER" as "VOLUNTEER" | "CITIZEN" | "ADMIN",
     skills: "",
     city: "",
     availableForRescue: true,
@@ -34,12 +34,26 @@ export default function RegisterPage() {
       setError("Password must be at least 8 characters long.");
       return;
     }
+    if (!form.phone.trim()) {
+      setError("Phone number is required.");
+      return;
+    }
+    if (!form.city.trim()) {
+      setError("City is required.");
+      return;
+    }
     setSubmitting(true);
     try {
-      const res = await authService.register(form);
+      const res = await authService.register({
+        ...form,
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        city: form.city.trim(),
+      });
       setAuthenticatedUser(res.user);
       showToast("Account created successfully!", "success");
-      router.push("/volunteer/dashboard");
+      router.push(res.user.role === "ADMIN" ? "/ngo/dashboard" : "/volunteer/dashboard");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Registration failed.";
       setError(msg);
@@ -85,12 +99,13 @@ export default function RegisterPage() {
               <select
                 value={form.role}
                 onChange={(e) =>
-                  setForm({ ...form, role: e.target.value as "VOLUNTEER" | "CITIZEN" })
+                  setForm({ ...form, role: e.target.value as "VOLUNTEER" | "CITIZEN" | "ADMIN" })
                 }
                 className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none bg-white"
               >
                 <option value="VOLUNTEER">Volunteer</option>
                 <option value="CITIZEN">Citizen Reporter</option>
+                <option value="ADMIN">Admin (Full Access)</option>
               </select>
             </div>
           </div>
@@ -136,10 +151,11 @@ export default function RegisterPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">
-                Phone
+                Phone *
               </label>
               <input
-                type="text"
+                type="tel"
+                required
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+91-9811122233"
@@ -148,10 +164,11 @@ export default function RegisterPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">
-                City
+                City *
               </label>
               <input
                 type="text"
+                required
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
                 placeholder="Mumbai"

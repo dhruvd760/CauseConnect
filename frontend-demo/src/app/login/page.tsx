@@ -39,7 +39,7 @@ export default function LoginPage() {
       const res = await authService.login({ email: loginEmail, password: loginPass });
       setAuthenticatedUser(res.user);
       showToast(`Welcome back, ${res.user.fullName}!`, "success");
-      if (res.user.role === "NGO_ADMIN") {
+      if (res.user.role === "NGO_ADMIN" || res.user.role === "ADMIN") {
         router.push("/ngo/dashboard");
       } else {
         router.push("/volunteer/dashboard");

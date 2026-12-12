@@ -22,7 +22,7 @@ public class VolunteerDashboardController {
     private final DashboardService dashboardService;
 
     @GetMapping("/dashboard")
-    @PreAuthorize("hasRole('VOLUNTEER')")
+    @PreAuthorize("hasAnyRole('VOLUNTEER', 'ADMIN')")
     @Operation(summary = "Get volunteer contribution dashboard metrics")
     public ResponseEntity<VolunteerDashboardResponse> getDashboard(@AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(dashboardService.getVolunteerDashboard(principal.getId()));

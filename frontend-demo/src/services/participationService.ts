@@ -45,9 +45,28 @@ export const participationService = {
     size = 20
   ): Promise<PageResponse<ParticipationRecordResponse>> {
     if (isDemoModeEnabled()) {
+      let targetNgo = demoStore.ngos[0];
+      if (typeof window !== "undefined") {
+        const rawUser = window.localStorage.getItem(USER_STORAGE_KEY);
+        if (rawUser) {
+          const user = JSON.parse(rawUser) as UserResponse;
+          const matched = demoStore.ngos.find((n) => n.adminUserId === user.id);
+          if (matched) targetNgo = matched;
+        }
+      }
+      const ngoOppIds = new Set(
+        demoStore.opportunities
+          .filter((o) => o.ngoId === targetNgo.id)
+          .map((o) => o.id)
+      );
+      const list = demoStore.participations.filter(
+        (p) =>
+          ngoOppIds.has(p.opportunityId) ||
+          p.ngoName === targetNgo.organizationName
+      );
       return {
-        content: demoStore.participations,
-        totalElements: demoStore.participations.length,
+        content: list,
+        totalElements: list.length,
         totalPages: 1,
         number: 0,
         size,

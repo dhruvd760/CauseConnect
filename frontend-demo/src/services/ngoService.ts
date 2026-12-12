@@ -23,7 +23,7 @@ export const ngoService = {
         missionStatement: payload.missionStatement,
         description: payload.description,
         contactEmail: payload.contactEmail,
-        contactPhone: payload.contactPhone,
+        contactPhone: payload.contactPhone || payload.adminPhone,
         websiteUrl: payload.websiteUrl,
         address: payload.address,
         city: payload.city,
@@ -44,6 +44,7 @@ export const ngoService = {
         availableForRescue: false,
         createdAt: new Date().toISOString(),
       };
+      demoStore.users[`user_${adminId}`] = user;
       setTokens("demo-jwt-token", "demo-refresh-token");
       if (typeof window !== "undefined") {
         window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
@@ -88,6 +89,14 @@ export const ngoService = {
 
   async getMyNgo(): Promise<NgoProfileResponse> {
     if (isDemoModeEnabled()) {
+      if (typeof window !== "undefined") {
+        const rawUser = window.localStorage.getItem(USER_STORAGE_KEY);
+        if (rawUser) {
+          const user = JSON.parse(rawUser) as { id?: number };
+          const matched = demoStore.ngos.find((n) => n.adminUserId === user.id);
+          if (matched) return matched;
+        }
+      }
       return demoStore.ngos[0];
     }
     return apiRequest<NgoProfileResponse>("/ngos/me");

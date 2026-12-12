@@ -39,9 +39,17 @@ public class OpportunityService {
     private final ParticipationRecordRepository participationRecordRepository;
 
     @Transactional
-    public OpportunityResponse createOpportunity(OpportunityRequest request, Long adminUserId) {
-        NgoProfile ngo = ngoProfileRepository.findByAdminUserId(adminUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("NGO profile not found for current user."));
+    public OpportunityResponse createOpportunity(OpportunityRequest request, UserPrincipal currentUser) {
+        NgoProfile ngo = ngoProfileRepository.findByAdminUserId(currentUser.getId())
+                .orElseGet(() -> {
+                    if (currentUser.getRole() == Role.ADMIN) {
+                        return ngoProfileRepository.findAll(org.springframework.data.domain.PageRequest.of(0, 1))
+                                .stream()
+                                .findFirst()
+                                .orElseThrow(() -> new ResourceNotFoundException("No NGO profiles found."));
+                    }
+                    throw new ResourceNotFoundException("NGO profile not found for current user.");
+                });
 
         validateDates(request);
 

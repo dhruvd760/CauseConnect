@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Shield, LogOut, Save } from "lucide-react";
+import { LogOut, Save } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { authService } from "@/services/authService";
@@ -12,8 +12,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, demoMode, toggleDemoMode, setAuthenticatedUser, logout } =
-    useAuth();
+  const { user, setAuthenticatedUser, logout } = useAuth();
   const { showToast } = useToast();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -184,28 +183,6 @@ export default function ProfilePage() {
             {saving ? "Saving..." : "Save Profile"}
           </button>
         </form>
-      </div>
-
-      {/* Mode Settings */}
-      <div className="bg-white rounded-3xl border border-stone-200/80 p-6 shadow-sm flex items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <Shield className="h-5 w-5 text-brand-600 mt-0.5" />
-          <div>
-            <h2 className="text-base font-bold text-stone-900">
-              API Connection Mode
-            </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
-              Currently in{" "}
-              <strong>{demoMode ? "Demo Mode (Mock Data)" : "Real API Mode"}</strong>.
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => toggleDemoMode(!demoMode)}
-          className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-        >
-          Switch to {demoMode ? "Real API" : "Demo Mode"}
-        </button>
       </div>
     </div>
   );

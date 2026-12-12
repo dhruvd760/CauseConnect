@@ -27,8 +27,8 @@ public class ApplicationController {
     private final ApplicationService applicationService;
 
     @PostMapping("/opportunities/{opportunityId}/apply")
-    @PreAuthorize("hasRole('VOLUNTEER')")
-    @Operation(summary = "Apply to a volunteering opportunity (VOLUNTEER only)")
+    @PreAuthorize("hasAnyRole('VOLUNTEER', 'ADMIN')")
+    @Operation(summary = "Apply to a volunteering opportunity (VOLUNTEER or ADMIN)")
     public ResponseEntity<VolunteerApplicationResponse> apply(
             @PathVariable Long opportunityId,
             @RequestBody(required = false) ApplyOpportunityRequest request,
@@ -50,13 +50,13 @@ public class ApplicationController {
     }
 
     @PatchMapping("/applications/{applicationId}/withdraw")
-    @PreAuthorize("hasRole('VOLUNTEER')")
-    @Operation(summary = "Withdraw a pending volunteer application (owning VOLUNTEER only)")
+    @PreAuthorize("hasAnyRole('VOLUNTEER', 'ADMIN')")
+    @Operation(summary = "Withdraw a pending volunteer application (owning VOLUNTEER or ADMIN)")
     public ResponseEntity<VolunteerApplicationResponse> withdraw(
             @PathVariable Long applicationId,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ResponseEntity.ok(applicationService.withdraw(applicationId, principal.getId()));
+        return ResponseEntity.ok(applicationService.withdraw(applicationId, principal));
     }
 
     @GetMapping("/opportunities/{opportunityId}/applications")
@@ -71,8 +71,8 @@ public class ApplicationController {
     }
 
     @GetMapping("/volunteers/me/applications")
-    @PreAuthorize("hasRole('VOLUNTEER')")
-    @Operation(summary = "List current volunteer's submitted applications")
+    @PreAuthorize("hasAnyRole('VOLUNTEER', 'ADMIN')")
+    @Operation(summary = "List current user's submitted applications")
     public ResponseEntity<Page<VolunteerApplicationResponse>> getMyApplications(
             @AuthenticationPrincipal UserPrincipal principal,
             @PageableDefault(size = 20) Pageable pageable

@@ -101,6 +101,12 @@ export default function VolunteerDashboardPage() {
     (p) => p.attendanceStatus === "COMPLETED"
   );
   const totalHours = completedActivities.reduce((sum, p) => sum + p.hoursLogged, 0);
+  const impactTierLabel =
+    totalHours >= 50
+      ? "Guardian Angel"
+      : totalHours >= 10
+      ? "Community Hero"
+      : "Newcomer";
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -120,6 +126,9 @@ export default function VolunteerDashboardPage() {
             {user.skills && <span>Skills: {user.skills}</span>}
             <span className="font-semibold text-brand-700">
               {totalHours} verified hours served
+            </span>
+            <span className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
+              {impactTierLabel}
             </span>
           </p>
         </div>
