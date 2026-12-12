@@ -361,7 +361,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">
-                  Admin Full Name *
+                  NGO Admin Full Name *
                 </label>
                 <input
                   type="text"
@@ -375,7 +375,7 @@ export default function RegisterPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">
-                  Admin Email *
+                  NGO Admin Email *
                 </label>
                 <input
                   type="email"

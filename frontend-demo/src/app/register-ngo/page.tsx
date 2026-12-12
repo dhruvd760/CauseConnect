@@ -27,6 +27,8 @@ export default function RegisterNgoPage() {
     websiteUrl: "",
     address: "",
     city: "",
+    securityQuestion: "What is your favorite animal?",
+    securityAnswer: "",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -64,7 +66,7 @@ export default function RegisterNgoPage() {
           <div>
             <h1 className="text-2xl font-bold text-stone-900">Register Animal Welfare NGO</h1>
             <p className="text-sm text-stone-500">
-              Creates your NGO profile and administrator account atomically.
+              Creates your NGO profile and NGO administrator account atomically.
             </p>
           </div>
         </div>
@@ -78,12 +80,12 @@ export default function RegisterNgoPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div className="border-b border-stone-100 pb-4 space-y-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-700">
-              Administrator Account
+              NGO Administrator Account
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-1">
-                  Admin Full Name *
+                  NGO Admin Full Name *
                 </label>
                 <input
                   type="text"
@@ -95,7 +97,7 @@ export default function RegisterNgoPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-1">
-                  Admin Email *
+                  NGO Admin Email *
                 </label>
                 <input
                   type="email"
@@ -131,7 +133,7 @@ export default function RegisterNgoPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-1">
-                  Admin Phone
+                  NGO Admin Phone
                 </label>
                 <input
                   type="text"
@@ -223,6 +225,37 @@ export default function RegisterNgoPage() {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
               />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">
+                  Security Question * (for password recovery)
+                </label>
+                <select
+                  value={form.securityQuestion}
+                  onChange={(e) => setForm({ ...form, securityQuestion: e.target.value })}
+                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white"
+                >
+                  <option value="What is your favorite animal?">What is your favorite animal?</option>
+                  <option value="What is your pet's name?">What is your pet&apos;s name?</option>
+                  <option value="What city were you born in?">What city were you born in?</option>
+                  <option value="What is your mother's maiden name?">What is your mother&apos;s maiden name?</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">
+                  Security Answer *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.securityAnswer}
+                  onChange={(e) => setForm({ ...form, securityAnswer: e.target.value })}
+                  placeholder="Your secret answer"
+                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                />
+              </div>
             </div>
           </div>
 
